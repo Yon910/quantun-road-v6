@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Quantum Road</title>
+
+<style>
+
+body{
+font-family:-apple-system,BlinkMacSystemFont;
+margin:0;
+background:#f4f6ff;
+font-size:18px;
+padding-bottom:70px;
+}
+
+header{
+background:#2d3dbf;
+color:white;
+text-align:center;
+padding:16px;
+font-size:20px;
+}
+
+.page{
+display:none;
+padding:18px;
+}
+
+.page.active{
+display:block;
+}
+
+.card{
+background:white;
+padding:16px;
+border-radius:14px;
+margin-bottom:16px;
+box-shadow:0 3px 8px rgba(0,0,0,0.08);
+}
+
+button{
+width:100%;
+padding:12px;
+border:none;
+border-radius:10px;
+background:#2d3dbf;
+color:white;
+font-size:16px;
+margin-top:8px;
+}
+
+select{
+padding:10px;
+font-size:16px;
+}
+
+.bottomnav{
+position:fixed;
+bottom:0;
+left:0;
+width:100%;
+display:flex;
+background:white;
+border-top:1px solid #ddd;
+}
+
+.bottomnav button{
+flex:1;
+background:white;
+color:#444;
+font-size:14px;
+padding:12px;
+}
+
+.bottomnav button.active{
+color:#2d3dbf;
+font-weight:bold;
+}
+
+.timer{
+font-size:22px;
+margin-top:10px;
+}
+
+</style>
+
+</head>
+
+
+<body>
+
+<header>Quantum Road</header>
+
+
+<div id="home" class="page active">
+
+<div class="card">
+
+<h3>Today</h3>
+
+<label><input type="checkbox"> Linear Algebra</label><br><br>
+<label><input type="checkbox"> Differential Eq</label><br><br>
+<label><input type="checkbox"> Electromagnetism</label><br><br>
+<label><input type="checkbox"> Quantum Basics</label>
+
+</div>
+
+</div>
+
+
+<div id="study" class="page">
+
+<div class="card">
+
+<h3>Study Timer</h3>
+
+<select id="subject">
+<option>Math</option>
+<option>Physics</option>
+<option>Quantum</option>
+</select>
+
+<div class="timer" id="timer">00:00</div>
+
+<button onclick="startTimer()">Start</button>
+<button onclick="stopTimer()">Stop</button>
+
+</div>
+
+
+<div class="card">
+
+<h3>Study Log</h3>
+
+<ul id="log"></ul>
+
+</div>
+
+</div>
+
+
+<div id="ai" class="page">
+
+<div class="card">
+
+<h3>AI Generated Problem</h3>
+
+<p id="question"></p>
+
+<button onclick="nextProblem()">Next Problem</button>
+
+</div>
+
+</div>
+
+
+<div id="stats" class="page">
+
+<div class="card">
+
+<h3>Stats</h3>
+
+<p id="mathstat">Math: 0 min</p>
+<p id="physstat">Physics: 0 min</p>
+<p id="quantstat">Quantum: 0 min</p>
+
+</div>
+
+</div>
+
+
+
+<div class="bottomnav">
+
+<button onclick="showPage('home')" id="tab-home" class="active">Home</button>
+
+<button onclick="showPage('study')" id="tab-study">Study</button>
+
+<button onclick="showPage('ai')" id="tab-ai">AI</button>
+
+<button onclick="showPage('stats')" id="tab-stats">Stats</button>
+
+</div>
+
+
+
+<script>
+
+function showPage(page){
+
+document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"))
+document.getElementById(page).classList.add("active")
+
+document.querySelectorAll(".bottomnav button").forEach(b=>b.classList.remove("active"))
+document.getElementById("tab-"+page).classList.add("active")
+
+}
+
+
+
+let timerInterval
+let seconds=0
+let subject
+
+
+function startTimer(){
+
+subject=document.getElementById("subject").value
+
+timerInterval=setInterval(()=>{
+
+seconds++
+
+let m=Math.floor(seconds/60)
+let s=seconds%60
+
+document.getElementById("timer").innerText=
+String(m).padStart(2,"0")+":"+String(s).padStart(2,"0")
+
+},1000)
+
+}
+
+
+
+function stopTimer(){
+
+clearInterval(timerInterval)
+
+let minutes=Math.round(seconds/60)
+
+let log=document.getElementById("log")
+let item=document.createElement("li")
+
+item.textContent=subject+" "+minutes+" min"
+
+log.appendChild(item)
+
+saveLog()
+
+updateStats(subject,minutes)
+
+seconds=0
+document.getElementById("timer").innerText="00:00"
+
+}
+
+
+
+function saveLog(){
+
+localStorage.setItem("studylog",document.getElementById("log").innerHTML)
+
+}
+
+
+
+function loadLog(){
+
+let data=localStorage.getItem("studylog")
+
+if(data){
+document.getElementById("log").innerHTML=data
+}
+
+}
+
+loadLog()
+
+
+
+let problems=[
+
+"Define eigenvalue of a matrix.",
+"State Maxwell equation relating curl E.",
+"Explain meaning of Schrödinger equation.",
+"What is a Hermitian matrix?",
+"What is linear independence?"
+
+]
+
+function nextProblem(){
+
+let q=problems[Math.floor(Math.random()*problems.length)]
+
+document.getElementById("question").innerText=q
+
+}
+
+nextProblem()
+
+
+
+let stats={Math:0,Physics:0,Quantum:0}
+
+function updateStats(sub,min){
+
+if(sub==="Math") stats.Math+=min
+if(sub==="Physics") stats.Physics+=min
+if(sub==="Quantum") stats.Quantum+=min
+
+document.getElementById("mathstat").innerText="Math: "+stats.Math+" min"
+document.getElementById("physstat").innerText="Physics: "+stats.Physics+" min"
+document.getElementById("quantstat").innerText="Quantum: "+stats.Quantum+" min"
+
+}
+
+</script>
+
+</body>
+</html>
